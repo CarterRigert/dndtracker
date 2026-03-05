@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D&D Market Scout</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap');
+
+    :root {
+      --bg: #0a0804;
+      --bg2: #100e09;
+      --bg3: #181410;
+      --border: #3a2e1a;
+      --border-glow: #c8922a;
+      --gold: #c8922a;
+      --gold-light: #f0c060;
+      --gold-dim: #7a5518;
+      --red: #c0392b;
+      --green: #27ae60;
+      --text: #d4c4a0;
+      --text-dim: #7a6a50;
+      --alert: #e67e22;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Crimson Pro', Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px),
+        repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+    header {
+      text-align: center;
+      padding: 32px 0 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+      position: relative;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .skull-icon { font-size: 28px; display: block; margin-bottom: 8px; filter: sepia(1) hue-rotate(10deg); }
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold-light);
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 30px rgba(200,146,42,0.4);
+      line-height: 1;
+    }
+    .subtitle {
+      font-style: italic;
+      color: var(--text-dim);
+      font-size: 1rem;
+      margin-top: 6px;
+      letter-spacing: 0.05em;
+    }
+
+    .config-panel {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto auto;
+      gap: 12px;
+      align-items: end;
+      position: relative;
+    }
+    .config-panel::before {
+      content: 'SCOUT CONFIGURATION';
+      position: absolute;
+      top: -10px; left: 16px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-dim);
+      background: var(--bg3);
+      padding: 0 8px;
+    }
+
+    label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      font-family: 'Cinzel', serif;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      font-family: 'Crimson Pro', serif;
+      font-size: 0.95rem;
+      border-radius: 1px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--gold-dim); }
+    input::placeholder { color: var(--text-dim); }
+    select option { background: var(--bg2); }
+
+    .btn {
+      padding: 10px 20px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 1px;
+      transition: all 0.2s;
+      border: none;
+      white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--bg);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--gold-light); box-shadow: 0 0 20px rgba(200,146,42,0.4); }
+    .btn-primary:disabled { background: var(--border); color: var(--text-dim); cursor: not-allowed; box-shadow: none; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--gold-dim); color: var(--text); }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .stat {
+      background: var(--bg3);
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: 'Cinzel', serif;
+      font-size: 1.6rem;
+      color: var(--gold-light);
+      font-weight: 600;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+    .stat.alert-stat .stat-val { color: var(--alert); }
+    .stat.scanning .stat-val { color: var(--green); animation: pulse 1.5s ease-in-out infinite; }
+
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      font-style: italic;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .status-dot.active { background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 1.5s ease-in-out infinite; }
+    .status-dot.error { background: var(--red); }
+
+    .section-header {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .alerts-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; min-height: 80px; }
+
+    .alert-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--alert);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 16px;
+      align-items: center;
+      animation: slideIn 0.3s ease;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .alert-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, var(--alert), transparent);
+      opacity: 0.4;
+    }
+    .alert-card:hover { background: #1c1610; border-color: var(--gold-dim); }
+    .alert-card.great { border-left-color: var(--green); }
+    .alert-card.great::before { background: linear-gradient(90deg, var(--green), transparent); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .alert-item-name {
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .alert-item-meta {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      margin-top: 3px;
+      font-style: italic;
+    }
+
+    .price-col { text-align: right; }
+    .price-label { font-size: 0.62rem; letter-spacing: 0.12em; color: var(--text-dim); text-transform: uppercase; font-family: 'Cinzel', serif; }
+    .price-val { font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 600; }
+    .price-listed { color: var(--text); }
+    .price-avg { color: var(--text-dim); }
+
+    .discount-badge {
+      padding: 6px 12px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      font-weight: 900;
+      border-radius: 1px;
+      text-align: center;
+      min-width: 64px;
+    }
+    .discount-badge.good { background: rgba(230,126,34,0.15); color: var(--alert); border: 1px solid rgba(230,126,34,0.3); }
+    .discount-badge.great { background: rgba(39,174,96,0.15); color: var(--green); border: 1px solid rgba(39,174,96,0.3); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+      font-style: italic;
+      font-size: 0.95rem;
+      border: 1px dashed var(--border);
+      background: var(--bg3);
+    }
+    .empty-state .empty-icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.4; }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .history-table th {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .history-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(58,46,26,0.4);
+      color: var(--text-dim);
+      vertical-align: middle;
+    }
+    .history-table tr:hover td { background: rgba(200,146,42,0.04); color: var(--text); }
+    .history-table td:first-child { color: var(--text); font-style: italic; }
+
+    .rarity-poor { color: #888; }
+    .rarity-common { color: #ccc; }
+    .rarity-uncommon { color: #4a9b4a; }
+    .rarity-rare { color: #4a7ec4; }
+    .rarity-epic { color: #9b4ab4; }
+    .rarity-legendary { color: var(--gold); }
+    .rarity-unique { color: #e05555; }
+
+    .api-hint {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-style: italic;
+      margin-top: 4px;
+    }
+
+    .sound-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+    .sound-toggle input { width: auto; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    @media (max-width: 700px) {
+      .config-panel { grid-template-columns: 1fr 1fr; }
+      .stats-bar { grid-template-columns: repeat(2,1fr); }
+      .alert-card { grid-template-columns: 1fr auto; grid-template-rows: auto auto; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="skull-icon">💀</span>
+      <h1>Market Scout</h1>
+      <div class="subtitle">Dark &amp; Darker — Live Market Alert System · Powered by DarkerDB</div>
+    </header>
+
+    <div class="config-panel">
+      <div>
+        <label>Item Name / Search</label>
+        <input type="text" id="itemSearch" placeholder="e.g. Runic Crystal, Plate Armor…" />
+      </div>
+      <div>
+        <label>Alert Threshold (%)</label>
+        <input type="number" id="threshold" value="10" min="1" max="90" step="1" />
+        <div class="api-hint">Alert when a listing is this % below the next cheapest listing</div>
+      </div>
+      <div>
+        <label>Scan Interval</label>
+        <select id="interval">
+          <option value="5">5 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60" selected>1 minute</option>
+          <option value="120">2 minutes</option>
+          <option value="300">5 minutes</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-direction:column;">
+        <button class="btn btn-primary" id="startBtn" onclick="toggleScanning()">▶ START SCAN</button>
+        <button class="btn btn-secondary" onclick="clearAlerts()">CLEAR</button>
+      </div>
+    </div>
+
+    <div class="config-panel" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:24px;">
+      <div>
+        <label>Rarity Filter</label>
+        <select id="rarityFilter">
+          <option value="">All Rarities</option>
+          <option value="Common">Common</option>
+          <option value="Uncommon">Uncommon</option>
+          <option value="Rare">Rare</option>
+          <option value="Epic">Epic</option>
+          <option value="Legendary">Legendary</option>
+          <option value="Unique">Unique</option>
+        </select>
+      </div>
+      <div>
+        <label>API Key (optional)</label>
+        <input type="text" id="apiKey" placeholder="Leave blank for public access" />
+        <div class="api-hint">Get a key at darkerdb.com — not required but recommended</div>
+      </div>
+      <div>
+        <label>Sound Alerts</label>
+        <div style="padding-top:8px;">
+          <label class="sound-toggle" style="text-transform:none;letter-spacing:0;font-size:0.9rem;">
+            <input type="checkbox" id="soundToggle" checked style="width:auto;" />
+            Play sound on new alert
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat" id="statScans">
+        <div class="stat-val" id="totalScans">0</div>
+        <div class="stat-label">Scans Run</div>
+      </div>
+      <div class="stat alert-stat" id="statAlerts">
+        <div class="stat-val" id="totalAlerts">0</div>
+        <div class="stat-label">Deals Found</div>
+      </div>
+      <div class="stat" id="statItems">
+        <div class="stat-val" id="itemsChecked">0</div>
+        <div class="stat-label">Listings Checked</div>
+      </div>
+      <div class="stat" id="statStatus">
+        <div class="stat-val" id="statusVal">IDLE</div>
+        <div class="stat-label">Scanner Status</div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Ready. Configure your search and press Start Scan — live data from DarkerDB via local proxy.</span>
+    </div>
+
+    <div class="section-header">
+      <span>🔥 Active Alerts — Undervalued Listings</span>
+      <span id="alertCount" style="color:var(--text-dim);font-weight:400;">0 deals</span>
+    </div>
+    <div class="alerts-list" id="alertsList">
+      <div class="empty-state">
+        <div class="empty-icon">⚔️</div>
+        No alerts yet. Start scanning to hunt for deals.
+      </div>
+    </div>
+
+    <div class="section-header">
+      <span>📜 Recent Scan History</span>
+      <span id="lastScan" style="color:var(--text-dim);font-weight:400;"></span>
+    </div>
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Rarity</th>
+          <th>Lowest Listed</th>
+          <th>Next Cheapest</th>
+          <th>Under %</th>
+          <th>Time</th>
+          <th>Verdict</th>
+        </tr>
+      </thead>
+      <tbody id="historyBody">
+        <tr><td colspan="7" style="text-align:center;font-style:italic;padding:20px;color:var(--text-dim);">No scan history yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    // ─── State ─────────────────────────────────────────────────────────────────
+    let scanning = false;
+    let scanInterval = null;
+    let totalScans = 0;
+    let totalAlerts = 0;
+    let itemsChecked = 0;
+    let audioCtx = null;
+    const alerts = [];
+    const history = [];
+
+    // ─── Audio ─────────────────────────────────────────────────────────────────
+    function playAlertSound() {
+      if (!document.getElementById('soundToggle').checked) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523, 659, 784];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.value = freq;
+          osc.type = 'sine';
+          gain.gain.setValueAtTime(0, audioCtx.currentTime + i * 0.08);
+          gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + i * 0.08 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.08 + 0.5);
+          osc.start(audioCtx.currentTime + i * 0.08);
+          osc.stop(audioCtx.currentTime + i * 0.08 + 0.6);
+        });
+      } catch(e) {}
+    }
+
+    // ─── Fetch market data through our local Flask proxy ───────────────────────
+    async function fetchMarketData(itemName) {
+      const params = new URLSearchParams();
+      params.set('limit', '100');
+      params.set('sort', 'price');
+      params.set('order', 'asc');
+
+      if (itemName) params.set('name', itemName);
+
+      const rarity = document.getElementById('rarityFilter').value;
+      if (rarity) params.set('rarity', rarity);
+
+      const apiKey = document.getElementById('apiKey').value.trim();
+      if (apiKey) params.set('key', apiKey);
+
+      const url = `/api/market?${params.toString()}`;
+
+      const res = await fetch(url);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `API returned status ${res.status}`);
+      }
+
+      const data = await res.json();
+
+      // DarkerDB wraps results in data.body
+      let listings = [];
+      if (data.body) {
+        listings = Array.isArray(data.body) ? data.body : [data.body];
+      }
+
+      return { listings, raw: data };
+    }
+
+    // ─── Normalize API listings into grouped items ─────────────────────────────
+    function normalizeListings(listings) {
+      if (!listings.length) return [];
+
+      const grouped = {};
+      listings.forEach(item => {
+        const name = item.name || item.item_name || 'Unknown Item';
+        const price = item.price || item.listing_price || 0;
+        if (!price) return;
+
+        if (!grouped[name]) {
+          grouped[name] = { name, rarity: item.rarity || 'Common', listings: [] };
+        }
+        grouped[name].listings.push(price);
+      });
+
+      return Object.values(grouped).map(g => {
+        const sorted = g.listings.slice().sort((a, b) => a - b);
+        return {
+          name: g.name,
+          rarity: g.rarity,
+          lowestPrice: sorted[0],
+          secondLowest: sorted[1] || sorted[0],
+          allPrices: sorted,
+        };
+      });
+    }
+
+    // ─── Floor price memory ────────────────────────────────────────────────────
+    const floorPrices = {};
+
+    // ─── Core scan logic ───────────────────────────────────────────────────────
+    async function runScan() {
+      const searchTerm = document.getElementById('itemSearch').value.trim();
+      const threshold = parseFloat(document.getElementById('threshold').value) || 10;
+
+      setStatus('Fetching live market data from DarkerDB…', 'active');
+
+      try {
+        totalScans++;
+        document.getElementById('totalScans').textContent = totalScans;
+
+        const { listings, raw } = await fetchMarketData(searchTerm);
+
+        if (listings.length === 0) {
+          setStatus(`Scan #${totalScans} complete — no listings found. Try a different search term or rarity.`, 'active');
+          return;
+        }
+
+        const normalized = normalizeListings(listings);
+
+        itemsChecked += listings.length;
+        document.getElementById('itemsChecked').textContent = itemsChecked;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString();
+        document.getElementById('lastScan').textContent = `Last scan: ${timeStr}`;
+
+        normalized.forEach(item => {
+          const prevFloor = floorPrices[item.name];
+          const currentFloor = item.lowestPrice;
+          const marketFloor = item.secondLowest;
+          const discount = marketFloor > 0 ? ((marketFloor - currentFloor) / marketFloor) * 100 : 0;
+          const isNewLow = prevFloor === undefined || currentFloor < prevFloor;
+
+          floorPrices[item.name] = Math.min(prevFloor ?? Infinity, currentFloor);
+
+          const row = {
+            name: item.name,
+            rarity: item.rarity,
+            listedPrice: currentFloor,
+            floorPrice: marketFloor,
+            prevFloor: prevFloor,
+            discount: Math.round(discount),
+            isNewLow,
+            time: timeStr,
+            listingCount: item.allPrices.length,
+            isAlert: discount >= threshold,
+          };
+
+          history.unshift(row);
+
+          if (discount >= threshold) {
+            totalAlerts++;
+            alerts.unshift(row);
+            playAlertSound();
+          }
+        });
+
+        if (history.length > 50) history.splice(50);
+        if (alerts.length > 20) alerts.splice(20);
+
+        document.getElementById('totalAlerts').textContent = totalAlerts;
+        document.getElementById('alertCount').textContent = `${alerts.length} deals`;
+
+        renderAlerts();
+        renderHistory();
+
+        const paginationInfo = raw.pagination ? ` (${raw.pagination.count || listings.length} results)` : '';
+        setStatus(
+          `Scan #${totalScans} complete — ${normalized.length} unique items across ${listings.length} live listings${paginationInfo}.`,
+          'active'
+        );
+      } catch(err) {
+        setStatus(`Error: ${err.message}`, 'error');
+      }
+    }
+
+    // ─── Rendering ─────────────────────────────────────────────────────────────
+    function rarityClass(r) {
+      const map = {
+        poor:'rarity-poor', common:'rarity-common', uncommon:'rarity-uncommon',
+        rare:'rarity-rare', epic:'rarity-epic', legendary:'rarity-legendary',
+        unique:'rarity-unique'
+      };
+      return map[(r||'').toLowerCase()] || 'rarity-common';
+    }
+
+    function renderAlerts() {
+      const el = document.getElementById('alertsList');
+      if (alerts.length === 0) {
+        el.innerHTML = `<div class="empty-state"><div class="empty-icon">⚔️</div>No undervalued deals found yet. Keep scanning…</div>`;
+        return;
+      }
+      el.innerHTML = alerts.map(a => `
+        <div class="alert-card ${a.discount >= 40 ? 'great' : ''}">
+          <div>
+            <div class="alert-item-name">${escapeHtml(a.name)} ${a.isNewLow ? '<span style="color:var(--gold);font-size:0.7rem;letter-spacing:0.1em;font-family:Cinzel,serif">★ NEW LOW</span>' : ''}</div>
+            <div class="alert-item-meta"><span class="${rarityClass(a.rarity)}">${escapeHtml(a.rarity)}</span> · ${a.listingCount} listings · Found at ${a.time}</div>
+          </div>
+          <div class="price-col">
+            <div class="price-label">Lowest Listed</div>
+            <div class="price-val price-listed">${a.listedPrice.toLocaleString()} gp</div>
+          </div>
+          <div class="price-col">
+            <div class="price-label">Next Cheapest</div>
+            <div class="price-val price-avg">${a.floorPrice.toLocaleString()} gp</div>
+          </div>
+          <div class="discount-badge ${a.discount >= 40 ? 'great' : 'good'}">
+            ${a.discount}% UNDER
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistory() {
+      const el = document.getElementById('historyBody');
+      if (history.length === 0) {
+        el.innerHTML = `<tr><td colspan="7" style="text-align:center;font-style:italic;padding:20px;color:var(--text-dim);">No scan history yet.</td></tr>`;
+        return;
+      }
+      el.innerHTML = history.slice(0, 30).map(row => {
+        let verdict = '<span style="color:var(--text-dim)">At Floor</span>';
+        if (row.discount >= 40) verdict = `<span style="color:var(--green)">🔥 Way Under</span>`;
+        else if (row.discount >= 20) verdict = `<span style="color:var(--green)">⚡ Under Floor</span>`;
+        else if (row.discount >= 10) verdict = `<span style="color:var(--alert)">⚠ Slightly Under</span>`;
+        if (row.isNewLow) verdict += ` <span style="color:var(--gold)">★</span>`;
+
+        return `
+          <tr>
+            <td>${escapeHtml(row.name)}</td>
+            <td class="${rarityClass(row.rarity)}">${escapeHtml(row.rarity)}</td>
+            <td style="color:var(--gold-light)">${row.listedPrice.toLocaleString()} gp</td>
+            <td>${row.floorPrice.toLocaleString()} gp</td>
+            <td>${row.discount > 0 ? '-' : '+'}${Math.abs(row.discount)}%</td>
+            <td>${row.time}</td>
+            <td>${verdict}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ─── Controls ──────────────────────────────────────────────────────────────
+    function toggleScanning() {
+      scanning = !scanning;
+      const btn = document.getElementById('startBtn');
+      const dot = document.getElementById('statusDot');
+      const statusStat = document.getElementById('statusVal');
+
+      if (scanning) {
+        btn.textContent = '⏹ STOP SCAN';
+        btn.style.background = 'var(--red)';
+        dot.className = 'status-dot active';
+        statusStat.textContent = 'ACTIVE';
+        statusStat.style.color = 'var(--green)';
+        document.getElementById('statStatus').classList.add('scanning');
+
+        runScan();
+        const intervalMs = parseInt(document.getElementById('interval').value) * 1000;
+        scanInterval = setInterval(runScan, intervalMs);
+      } else {
+        btn.textContent = '▶ START SCAN';
+        btn.style.background = '';
+        dot.className = 'status-dot';
+        statusStat.textContent = 'IDLE';
+        statusStat.style.color = '';
+        document.getElementById('statStatus').classList.remove('scanning');
+        clearInterval(scanInterval);
+        setStatus('Scanning paused.', '');
+      }
+    }
+
+    function clearAlerts() {
+      alerts.length = 0;
+      totalAlerts = 0;
+      document.getElementById('totalAlerts').textContent = '0';
+      document.getElementById('alertCount').textContent = '0 deals';
+      renderAlerts();
+    }
+
+    function setStatus(msg, state) {
+      document.getElementById('statusText').textContent = msg;
+      const dot = document.getElementById('statusDot');
+      if (!scanning) return;
+      if (state === 'active') dot.className = 'status-dot active';
+      else if (state === 'error') dot.className = 'status-dot error';
+      else dot.className = 'status-dot';
+    }
+
+    // ─── Init ──────────────────────────────────────────────────────────────────
+    renderAlerts();
+    renderHistory();
+  </script>
+</body>
+</html>
